@@ -1,0 +1,182 @@
+.maintenance {
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--navy);
+  color: var(--slate);
+  font-size: var(--fz-body);
+}
+
+.maintenance p {
+  margin: 0;
+}
+
+.maintenance-name {
+  color: var(--green-bright);
+  font-weight: bold;
+}
+
+.maintenance h1 {
+  margin: 8px 0;
+  color: var(--lightest-slate);
+  font-size: clamp(36px, 7vw, 66px);
+  line-height: 1.1;
+}
+
+.maintenance-timer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+  width: 100%;
+  max-width: 520px;
+  margin: 40px 0 12px;
+}
+
+.maintenance-unit {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 4px;
+  background: var(--light-navy);
+  border: 1px solid var(--lightest-navy);
+  border-radius: 4px;
+}
+
+.maintenance-value {
+  color: var(--green-bright);
+  font-size: clamp(32px, 8vw, 56px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.maintenance-label {
+  font-size: 14px;
+}
+
+/* Drifting background glow */
+.maintenance-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.maintenance-glow span {
+  position: absolute;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow), transparent 65%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.maintenance-glow span:nth-child(1) {
+  --glow: rgba(100, 255, 218, 0.14);
+  top: -40vmax;
+  left: -30vmax;
+}
+
+.maintenance-glow span:nth-child(2) {
+  --glow: rgba(87, 130, 255, 0.18);
+  right: -35vmax;
+  bottom: -40vmax;
+  animation-duration: 23s;
+  animation-delay: -8s;
+}
+
+.maintenance-glow span:nth-child(3) {
+  --glow: rgba(160, 110, 255, 0.1);
+  top: 20%;
+  left: 40%;
+  animation-duration: 29s;
+  animation-delay: -15s;
+}
+
+/* Staggered entrance */
+.maintenance > :not(.maintenance-glow) {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.maintenance > h1 { animation-delay: 0.15s; }
+.maintenance > .maintenance-text { animation-delay: 0.3s; }
+.maintenance > .maintenance-timer { animation-delay: 0.45s; }
+.maintenance > .maintenance-since { animation-delay: 0.6s; }
+
+/* Light sweeping across the headline */
+.maintenance h1 {
+  background: linear-gradient(
+      100deg,
+      var(--lightest-slate) 40%,
+      var(--green-bright) 50%,
+      var(--lightest-slate) 60%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.maintenance > h1 {
+  animation:
+    rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards,
+    shimmer 6s linear infinite;
+}
+
+.maintenance-value {
+  animation: tick 0.45s ease-out;
+}
+
+/* Pulsing dot */
+.maintenance-since::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--green-bright);
+  animation: pulse 2s ease-out infinite;
+}
+
+@keyframes drift {
+  to { transform: translate(14vmax, 10vmax) scale(1.2); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -66.67% 0; }
+}
+
+@keyframes tick {
+  from { opacity: 0; transform: translateY(-35%); }
+}
+
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 rgba(100, 255, 218, 0.6); }
+  to { box-shadow: 0 0 0 10px rgba(100, 255, 218, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance *,
+  .maintenance *::before {
+    animation: none !important;
+  }
+}
+
+.maintenance-text {
+  line-height: 1.4;
+  text-wrap: balance;
+}
