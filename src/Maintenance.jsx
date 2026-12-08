@@ -5,7 +5,11 @@ import "./styles/Maintenance.css";
 
 const since = Date.parse(__DEPLOYED_AT__);
 
-const elapsed = () => Math.max(0, Math.floor((Date.now() - since) / 1000));
+// Server time minus device time, so a wrong device clock doesn't matter.
+let offset = 0;
+
+const elapsed = () =>
+  Math.max(0, Math.floor((Date.now() + offset - since) / 1000));
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -13,7 +17,17 @@ function Maintenance() {
   const [seconds, setSeconds] = useState(elapsed);
 
   useEffect(() => {
-    const id = setInterval(() => setSeconds(elapsed()), 1000);
+    const sent = Date.now();
+    fetch("/api/now", { cache: "no-store" })
+      .then((res) => res.json())
+      .then(({ now }) => {
+        // assume the server answered halfway through the round trip
+        if (Number.isFinite(now)) offset = now - (sent + Date.now()) / 2;
+      })
+      .catch(() => {}); // keep using the device clock
+
+    // checked often so every device changes second at about the same moment
+    const id = setInterval(() => setSeconds(elapsed()), 200);
     return () => clearInterval(id);
   }, []);
 
